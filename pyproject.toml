@@ -1,0 +1,25 @@
+[project]
+name = "ai-order-system"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "TongKietSing", email = "tongkietsing1028@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "openai>=3.62.0",
+    "pandas>=3.1.2",
+    "plotly>=7.2.0",
+    "python-dotenv>=1.2.4",
+    "rapidfuzz>=3.14.7",
+    "streamlit>=1.68.0",
+    "supabase>=2.34.1",
+]
+
+[project.scripts]
+ai-order-system = "ai_order_system:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
