@@ -14,7 +14,7 @@ AMBIGUOUS_GAP = 5
 class MatchResult:
     status: str
     product: dict | None = None
-    candidates: list[dict] = field(default_factory=list) 
+    candidates: list[dict] = field(default_factory=list)
 
 
 def normalize(text: str) -> str:

@@ -100,7 +100,6 @@ def require_role(*roles: str) -> dict:
     return profile
 
 
-# ======================= Notices =======================
 
 def flash(message: str, kind: str = "success") -> None:
     """Store a message to show once on the next page load (usually after st.rerun())."""
@@ -114,7 +113,7 @@ def show_flash() -> None:
         getattr(st, kind, st.info)(message)
 
 
-# ======================= Time display =======================
+
 
 def parse_dt(text: str | None) -> datetime | None:
     """Parse 'YYYY-MM-DD HH:MM[:SS]'; return None on failure."""
