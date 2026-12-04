@@ -37,7 +37,7 @@ def _chat(messages: list[dict], temperature: float) -> str | None:
         text = resp.choices[0].message.content
         return text.strip() if text and text.strip() else None
     except Exception:
-        log.exception("ILMU 呼叫失敗")
+        log.exception("ILMU call failed")
         return None
 
 
@@ -91,7 +91,7 @@ def clean_parse_result(data: dict, menu: list[dict]) -> dict | None:
         if not isinstance(it, dict):
             continue
         pid = _to_int(it.get("product_id"))
-        if pid not in by_id:  # AI 編的 id 一律當作沒對到，不信任
+        if pid not in by_id:  # Treat any id the AI made up as unmatched; never trust it
             pid = None
         name = str(it.get("name") or "").strip()
         if pid is not None and not name:
@@ -106,7 +106,6 @@ def clean_parse_result(data: dict, menu: list[dict]) -> dict | None:
     pickup_time = _clean_time(data.get("pickup_time"))
     hint = data.get("pickup_hint")
     hint = str(hint).strip() if hint else None
-    # 時間格式不合法時，把原文保留成 hint，讓流程去追問
     if pickup_time is None and not hint and data.get("pickup_time"):
         hint = str(data["pickup_time"]).strip()
 
@@ -130,7 +129,7 @@ def parse_message(
         result = clean_parse_result(data, menu) if data is not None else None
         if result is not None:
             return result
-        log.warning("第 %d 次解析結果無法使用：%r", attempt, raw[:200])
+        log.warning("Parse attempt %d returned an unusable result: %r", attempt, raw[:200])
     return _unknown()
 
 
@@ -139,7 +138,7 @@ def generate_reply(kind: str, context: dict | None = None, user_text: str = "") 
     try:
         fallback = prompts.fallback_reply(kind, context)
     except Exception:
-        log.exception("備用回覆生成失敗：kind=%s", kind)
+        log.exception("Failed to generate fallback reply: kind=%s", kind)
         fallback = prompts.fallback_reply("clarify", {})
     if not USE_AI_REPLIES:
         return fallback
@@ -147,7 +146,7 @@ def generate_reply(kind: str, context: dict | None = None, user_text: str = "") 
     try:
         messages = prompts.build_reply_messages(kind, context, user_text)
     except Exception:
-        log.exception("回覆 prompt 組裝失敗：kind=%s", kind)
+        log.exception("Failed to build reply prompt: kind=%s", kind)
         return fallback
     raw = _chat(messages, temperature=0.4)
     if raw is None:
@@ -155,6 +154,6 @@ def generate_reply(kind: str, context: dict | None = None, user_text: str = "") 
     reply = raw.strip().strip('"').strip()
     for must in context.get("must_include", []):
         if str(must) not in reply:
-            log.warning("AI 回覆缺少必要內容 %r，改用備用模板", must)
+            log.warning("AI reply missing required content %r; using fallback template", must)
             return fallback
     return reply or fallback
